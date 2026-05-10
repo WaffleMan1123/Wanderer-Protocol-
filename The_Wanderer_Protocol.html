@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>APEX EXPLORER — Master Guide</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@300;400;500&family=Barlow:ital,wght@0,300;0,400;0,600;1,300&display=swap');
+
+:root {
+  --bg: #060810;
+  --surface: #0c1018;
+  --border: rgba(0,200,120,0.12);
+  --gold: #ffb400;
+  --green: #00e87a;
+  --blue: #00aaff;
+  --red: #ff4444;
+  --purple: #aa88ff;
+  --white: #e8eaf0;
+  --muted: rgba(232,234,240,0.38);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--white);
+  font-family: 'Barlow', sans-serif;
+  min-height: 100vh;
+}
+
+header {
+  padding: 28px 32px 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.header-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(40px, 9vw, 80px);
+  letter-spacing: 3px; line-height: 0.9;
+}
+.header-title span { color: var(--green); }
+
+.header-sub {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 9px; letter-spacing: 4px;
+  color: var(--muted); margin-top: 10px;
+  text-transform: uppercase;
+}
+
+/* NAV */
+.nav {
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-bottom: 1px solid var(--border);
+  background: rgba(0,0,0,0.2);
+}
+.nav::-webkit-scrollbar { display: none; }
+
+.nav-group {
+  display: flex;
+  border-right: 1px solid var(--border);
+}
+.nav-group:last-child { border-right: none; }
+
+.tab {
+  padding: 14px 18px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 9px; letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--muted);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  white-space: nowrap;
+  transition: all 0.2s;
+  background: none; border-top: none; border-left: none; border-right: none;
+}
+.tab:hover { color: var(--white); }
+.tab.active { color: var(--green); border-bottom-color: var(--green); }
+
+/* CONTENT */
+.content { padding: 28px 32px 80px; max-width: 820px; }
+.page { display: none; }
+.page.active { display: block; }
+
+/* DAY HEADER */
+.day-header {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 16px; letter-spacing: 3px;
+  margin: 28px 0 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+/* TIMELINE */
+.timeline { display: flex; flex-direction: column; gap: 2px; }
+
+.block {
+  display: grid;
+  grid-template-columns: 72px 1fr;
+  position: relative;
+}
+.block::before {
+  content: '';
+  position: absolute;
+  left: 71px; top: 0; bottom: 0;
+  width: 1px;
+  background: var(--border);
+}
+
+.time-col {
+  padding: 12px 14px 12px 0;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  color: var(--muted);
+  text-align: right;
+  padding-top: 14px;
+}
+
+.act {
+  padding: 10px 0 10px 20px;
+  border-left: 2px solid transparent;
+  margin-left: 1px;
+}
+.act.train { border-left-color: var(--green); }
+.act.eat { border-left-color: var(--gold); }
+.act.mind { border-left-color: var(--blue); }
+.act.rest { border-left-color: var(--purple); }
+.act.admin { border-left-color: rgba(255,255,255,0.15); }
+.act.combat { border-left-color: var(--red); }
+
+.act-name { font-weight: 600; font-size: 13px; margin-bottom: 3px; }
+.act.train .act-name { color: var(--green); }
+.act.eat .act-name { color: var(--gold); }
+.act.mind .act-name { color: var(--blue); }
+.act.rest .act-name { color: var(--purple); }
+.act.admin .act-name { color: rgba(255,255,255,0.55); }
+.act.combat .act-name { color: var(--red); }
+
+.act-detail { font-size: 12px; font-weight: 300; color: var(--muted); line-height: 1.55; }
+
+/* SECTION LABEL */
+.slabel {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 9px; letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 20px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+/* NOTE */
+.note {
+  background: rgba(255,68,68,0.05);
+  border: 1px solid rgba(255,68,68,0.2);
+  border-left: 3px solid var(--red);
+  padding: 11px 16px;
+  margin-bottom: 20px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px; color: rgba(255,180,180,0.7);
+  letter-spacing: 1px; line-height: 1.6;
+}
+
+/* RULE BOX */
+.rule {
+  background: rgba(0,200,120,0.04);
+  border: 1px solid rgba(0,200,120,0.2);
+  border-left: 3px solid var(--green);
+  padding: 13px 17px; margin-bottom: 16px;
+  font-size: 13px; line-height: 1.7; color: var(--white);
+}
+.rule strong { color: var(--green); }
+.rule.gold { border-left-color:var(--gold);background:rgba(255,180,0,0.04);border-color:rgba(255,180,0,0.2); }
+.rule.gold strong { color: var(--gold); }
+.rule.blue { border-left-color:var(--blue);background:rgba(0,170,255,0.04);border-color:rgba(0,170,255,0.2); }
+.rule.blue strong { color: var(--blue); }
+
+/* EXERCISE CARDS */
+.ex-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--green);
+  padding: 18px 20px 18px 22px;
+  margin-bottom: 14px;
+  border-radius: 2px;
+}
+.ex-card.strength { border-left-color: var(--red); }
+.ex-card.mobility { border-left-color: var(--blue); }
+.ex-card.cardio { border-left-color: var(--gold); }
+
+.ex-name {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 20px; letter-spacing: 2px; margin-bottom: 3px;
+}
+.ex-card.strength .ex-name { color: var(--red); }
+.ex-card.mobility .ex-name { color: var(--blue); }
+.ex-card.cardio .ex-name { color: var(--gold); }
+.ex-card .ex-name { color: var(--green); }
+
+.ex-sets { font-family:'IBM Plex Mono',monospace; font-size:9px; color:var(--muted); letter-spacing:2px; margin-bottom:10px; }
+.ex-how { font-size:13px; font-weight:400; line-height:1.7; color:var(--white); margin-bottom:8px; }
+.ex-wrong { font-size:12px; font-weight:300; font-style:italic; color:rgba(255,100,100,0.7); line-height:1.5; padding-left:12px; border-left:2px solid rgba(255,100,100,0.3); margin-bottom:8px; }
+.ex-why { font-size:11px; color:var(--muted); line-height:1.6; font-weight:300; }
+
+/* LOAD BLOCKS */
+.load-block {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 18px 22px;
+  margin-bottom: 14px;
+  border-radius: 2px;
+}
+.load-title { font-family:'Bebas Neue',sans-serif; font-size:19px; color:var(--gold); letter-spacing:2px; margin-bottom:8px; }
+.load-text { font-size:13px; line-height:1.7; color:var(--white); font-weight:300; }
+.load-example { background:rgba(255,180,0,0.06); border:1px solid rgba(255,180,0,0.15); padding:10px 14px; margin-top:10px; border-radius:2px; font-family:'IBM Plex Mono',monospace; font-size:10px; color:var(--gold); line-height:1.9; }
+
+/* REPORT BLOCKS */
+.rep-block { background:var(--surface); border:1px solid var(--border); padding:18px 22px; margin-bottom:14px; }
+.rep-title { font-family:'Bebas Neue',sans-serif; font-size:18px; color:var(--green); letter-spacing:2px; margin-bottom:14px; }
+.rep-field { display:flex; flex-direction:column; gap:3px; margin-bottom:12px; padding-bottom:12px; border-bottom:1px solid rgba(255,255,255,0.05); }
+.rep-field:last-child { border-bottom:none; margin-bottom:0; padding-bottom:0; }
+.f-label { font-family:'IBM Plex Mono',monospace; font-size:9px; letter-spacing:3px; text-transform:uppercase; color:var(--green); }
+.f-desc { font-size:12px; font-weight:300; color:var(--muted); line-height:1.6; }
+.f-eg { font-family:'IBM Plex Mono',monospace; font-size:10px; color:rgba(255,255,255,0.25); font-style:italic; }
+
+/* LEGEND */
+.legend { display:flex; gap:14px; flex-wrap:wrap; margin-bottom:20px; }
+.leg { display:flex; align-items:center; gap:6px; font-family:'IBM Plex Mono',monospace; font-size:8px; letter-spacing:2px; text-transform:uppercase; color:var(--muted); }
+.leg-dot { width:7px; height:7px; border-radius:50%; }
+
+/* WEEK SUMMARY */
+.week-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; margin-bottom:24px; }
+.week-day { background:var(--surface); border:1px solid var(--border); padding:10px 6px; text-align:center; border-radius:2px; }
+.week-day-name { font-family:'IBM Plex Mono',monospace; font-size:8px; letter-spacing:2px; color:var(--muted); margin-bottom:6px; }
+.week-day-acts { display:flex; flex-direction:column; gap:3px; }
+.week-tag { font-size:8px; font-weight:600; padding:2px 4px; border-radius:1px; }
+.wt-run { background:rgba(0,200,120,0.15); color:var(--green); }
+.wt-str { background:rgba(255,68,68,0.15); color:var(--red); }
+.wt-swim { background:rgba(0,170,255,0.15); color:var(--blue); }
+.wt-climb { background:rgba(170,136,255,0.15); color:var(--purple); }
+.wt-rest { background:rgba(255,255,255,0.06); color:var(--muted); }
+.wt-mma { background:rgba(255,136,68,0.15); color:#ff8844; }
+.wt-mind { background:rgba(255,180,0,0.1); color:var(--gold); }
+
+@media (max-width:600px) {
+  .content { padding:18px 14px 80px; }
+  header { padding:18px 14px 14px; }
+  .tab { padding:11px 12px; font-size:8px; }
+  .block { grid-template-columns:58px 1fr; }
+  .time-col { font-size:9px; }
+  .week-grid { grid-template-columns:repeat(4,1fr); }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-title">APEX<br><span>EXPLORER</span></div>
+  <div class="header-sub">// AADI · MASTER GUIDE · UPDATED WITH CORRECT TRAINING FREQUENCY</div>
+</header>
+
+<div class="nav">
+  <div class="nav-group">
+    <button class="tab active" onclick="show('wd-home')">WEEKDAY HOME</button>
+    <button class="tab" onclick="show('we-home')">WEEKEND HOME</button>
+  </div>
+  <div class="nav-group">
+    <button class="tab" onclick="show('wd-camp')">WEEKDAY CAMP</button>
+    <button class="tab" onclick="show('we-camp')">WEEKEND CAMP</button>
+  </div>
+  <div class="nav-group">
+    <button class="tab" onclick="show('tut-ex')">EXERCISES</button>
+    <button class="tab" onclick="show('tut-load')">INTENSITY</button>
+    <button class="tab" onclick="show('tut-rep')">TRAINING LOG</button>
+    <button class="tab" onclick="show('tut-intel')">INTELLIGENCE</button>
+  </div>
+</div>
+
+<div class="content">
+
+<!-- ===== WEEKDAY HOME ===== -->
+<div class="page active" id="page-wd-home">
+  <div class="slabel">// WEEKDAY HOME · MON–FRI · POST-NS PERMANENT STRUCTURE</div>
+
+  <div class="rule">Training happens 6 days a week — not just weekends. Strength 3x, cardio 2x mornings, plus Saturday and Sunday sessions. This is the frequency that actually builds the Explorer body.</div>
+
+  <div class="legend">
+    <div class="leg"><div class="leg-dot" style="background:var(--green)"></div>Training</div>
+    <div class="leg"><div class="leg-dot" style="background:var(--gold)"></div>Eating</div>
+    <div class="leg"><div class="leg-dot" style="background:var(--blue)"></div>Mind</div>
+    <div class="leg"><div class="leg-dot" style="background:var(--purple)"></div>Rest</div>
+    <div class="leg"><div class="leg-dot" style="background:var(--red)"></div>Combat</div>
+  </div>
+
+  <!-- Weekly overview -->
+  <div class="week-grid">
+    <div class="week-day">
+      <div class="week-day-name">MON</div>
+      <div class="week-day-acts">
+        <div class="week-tag wt-str">STRENGTH</div>
+        <div class="week-tag wt-mind">NEWS+WRITE</div>
+      </div>
+    </div>
+    <div class="week-day">
+      <div class="week-day-name">TUE</div>
+      <div class="week-day-acts">
+        <div class="week-tag wt-run">ZONE 2 RUN</div>
+        <div class="week-tag wt-mind">NEWS+WRITE</div>
+      </div>
+    </div>
+    <div class="week-day">
+      <div class="week-day-name">WED</div>
+      <div class="week-day-acts">
+        <div class="week-tag wt-str">JOINT WORK</div>
+        <div class="week-tag wt-mind">NEWS+WRITE</div>
+      </div>
+    </div>
+    <div class="week-day">
+      <div class="week-day-name">THU</div>
+      <div class="week-day-acts">
+        <div class="week-tag wt-run">ZONE 2 RUN</div>
+        <div class="week-tag wt-mind">NEWS+WRITE</div>
+      </div>
+    </div>
+    <div class="week-day">
+      <div class="week-day-name">FRI</div>
+      <div class="week-day-acts">
+        <div class="week-tag wt-str">STRENGTH</div>
+        <div class="week-tag wt-mind">NEWS+WRITE</div>
+      </div>
+    </div>
+    <div class="week-day">
+      <div class="week-day-name">SAT</div>
+      <div class="week-day-acts">
+        <div class="week-tag wt-swim">CYCLE+SWIM</div>
+        <div class="week-tag wt-str">LIFT</div>
+      </div>
+    </div>
+    <div class="week-day">
+      <div class="week-day-name">SUN</div>
+      <div class="week-day-acts">
+        <div class="week-tag wt-climb">CLIMBING</div>
+        <div class="week-tag wt-mma">MMA</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="day-header" style="color:var(--green)">MONDAY + FRIDAY — HEAVY STRENGTH</div>
+  <div class="timeline">
+    <div class="block"><div class="time-col">0530</div><div class="act rest"><div class="act-name">Wake + Cold Shower + Joint Prep</div><div class="act-detail">10 min barefoot movement — ankle circles, hip openers, cat-cow. Gets joints ready before load.</div></div></div>
+    <div class="block"><div class="time-col">0600</div><div class="act eat"><div class="act-name">Breakfast</div><div class="act-detail">Within 30 min of waking. Protein and carbs. No skipping.</div></div></div>
+    <div class="block"><div class="time-col">0630</div><div class="act mind"><div class="act-name">CNA + News Digest — 30 min</div><div class="act-detail">CNA, Straits Times, one international source. Note 3 geopolitical developments.</div></div></div>
+    <div class="block"><div class="time-col">0700</div><div class="act mind"><div class="act-name">Writing Block — 30 min</div><div class="act-detail">One analytical paragraph. No editing — just output the thought.</div></div></div>
+    <div class="block"><div class="time-col">0730</div><div class="act admin"><div class="act-name">Shower + Prep</div><div class="act-detail">Ready for work or study.</div></div></div>
+    <div class="block"><div class="time-col">0900</div><div class="act admin"><div class="act-name">Work / Study / University</div><div class="act-detail">Primary obligations.</div></div></div>
+    <div class="block"><div class="time-col">1230</div><div class="act eat"><div class="act-name">Lunch — 1230 sharp</div><div class="act-detail">Protein, carbs, vegetables. Eat seated. 30 min.</div></div></div>
+    <div class="block"><div class="time-col">1300</div><div class="act mind"><div class="act-name">Reading — 30 min</div><div class="act-detail">Philosophy, geopolitics, or systems thinking. One book at a time.</div></div></div>
+    <div class="block"><div class="time-col">1330</div><div class="act admin"><div class="act-name">Work / Study continues</div><div class="act-detail"></div></div></div>
+    <div class="block"><div class="time-col">1800</div><div class="act train"><div class="act-name">Heavy Compound Lifting — 60 min</div><div class="act-detail">Deadlift, overhead press, goblet squat. Heavy and controlled. Log every set. Progressive overload is the law.</div></div></div>
+    <div class="block"><div class="time-col">1900</div><div class="act eat"><div class="act-name">Dinner — by 1900</div><div class="act-detail">Protein-heavy. Non-negotiable timing.</div></div></div>
+    <div class="block"><div class="time-col">1930</div><div class="act mind"><div class="act-name">Shows / Reading — Personal Time</div><div class="act-detail">Until 2100. Allocated, not open-ended.</div></div></div>
+    <div class="block"><div class="time-col">2100</div><div class="act rest"><div class="act-name">Wind Down — Stretching 10 min</div><div class="act-detail">Lower back, hip flexors, hamstrings. No screens after 2130.</div></div></div>
+    <div class="block"><div class="time-col">2200</div><div class="act rest"><div class="act-name">Sleep</div><div class="act-detail">8 hours minimum. Adaptation happens here.</div></div></div>
+  </div>
+
+  <div class="day-header" style="color:var(--blue)">TUESDAY + THURSDAY — ZONE 2 CARDIO</div>
+  <div class="timeline">
+    <div class="block"><div class="time-col">0530</div><div class="act rest"><div class="act-name">Wake + Joint Prep</div><div class="act-detail">Cold shower. Light joint warmup — 5 min only before run.</div></div></div>
+    <div class="block"><div class="time-col">0600</div><div class="act eat"><div class="act-name">Breakfast — Light</div><div class="act-detail">Something small before the run. Full breakfast after.</div></div></div>
+    <div class="block"><div class="time-col">0630</div><div class="act train"><div class="act-name">Zone 2 Run — 3–5km</div><div class="act-detail">Nasal breathing only. If you need to open your mouth, slow down. Cadence 85–90 steps/min. This feels embarrassingly slow — that means you're doing it right. Builds the aerobic engine everything else depends on.</div></div></div>
+    <div class="block"><div class="time-col">0730</div><div class="act eat"><div class="act-name">Breakfast — Full</div><div class="act-detail">Post-run proper meal. Protein and carbs.</div></div></div>
+    <div class="block"><div class="time-col">0800</div><div class="act mind"><div class="act-name">CNA + News + Writing — 60 min</div><div class="act-detail">News digest then analytical writing block.</div></div></div>
+    <div class="block"><div class="time-col">0900</div><div class="act admin"><div class="act-name">Work / Study</div><div class="act-detail"></div></div></div>
+    <div class="block"><div class="time-col">1230</div><div class="act eat"><div class="act-name">Lunch</div><div class="act-detail">1230 sharp.</div></div></div>
+    <div class="block"><div class="time-col">1300</div><div class="act mind"><div class="act-name">Reading — 30 min</div><div class="act-detail"></div></div></div>
+    <div class="block"><div class="time-col">1330</div><div class="act admin"><div class="act-name">Work / Study continues</div><div class="act-detail"></div></div></div>
+    <div class="block"><div class="time-col">1800</div><div class="act train"><div class="act-name">Sprint Intervals OR Rest — 30 min</div><div class="act-detail">Optional on these days. 6–8 rounds of 30 sec hard / 2.5 min walk. Only if body feels recovered. Skip if fatigued — recovery is training too.</div></div></div>
+    <div class="block"><div class="time-col">1900</div><div class="act eat"><div class="act-name">Dinner — by 1900</div><div class="act-detail"></div></div></div>
+    <div class="block"><div class="time-col">1930</div><div class="act mind"><div class="act-name">Shows / Reading</div><div class="act-detail">Until 2100.</div></div></div>
+    <div class="block"><div class="time-col">2200</div><div class="act rest"><div class="act-name">Sleep</div><div class="act-detail"></div></div></div>
+  </div>
+
+  <div class="day-header" style="color:var(--purple)">WEDNESDAY — JOINT BULLETPROOFING</div>
+  <div class="timeline">
+    <div class="block"><div class="time-col">0530</div><div class="act rest"><div class="act-name">Wake + Cold Shower</div><div class="act-detail"></div></div></div>
+    <div class="block"><div class="time-col">0600</div><div class="act eat"><div class="act-name">Breakfast</div><div class="act-detail"></div></div></div>
+    <div class="block"><div class="time-col">0630</div><div class="act mind"><div class="act-name">CNA + News + Writing</div><div class="act-detail">60 min combined.</div></div></div>
+    <div class="block"><div class="time-col">0730</div><div class="act admin"><div class="act-name">Shower + Prep</div><div class="act-detail"></div></div></div>
+    <div class="block"><div class="time-col">0900</div><div class="act admin"><div class="act-name">Work / Study</div><div class="act-detail"></div></div></div>
+    <div class="block"><div class="time-col">1230</div><div class="act eat"><div class="act-name">Lunch</div><div class="act-detail"></div></div></div>
+    <div class="block"><div class="time-col">1300</div><div class="act mind"><div class="act-name">Reading</div><div class="act-detail"></div></div></div>
+    <div class="block"><div class="time-col">1800</div><div class="act train"><div class="act-name">Joint Bulletproofing — 45 min</div><div class="act-detail">Achilles wall drills 3 min each side. Nordic curls 3×5. Bulgarian split squats 3×10. Seated hip flips 3×5. Spiderman shifts 3×8. This is tendon investment — never skip it.</div></div></div>
+    <div class="block"><div class="time-col">1900</div><div class="act eat"><div class="act-name">Dinner — by 1900</div><div class="act-detail"></div></div></div>
+    <div class="block"><div class="time-col">1930</div><div class="act mind"><div class="act-name">Shows / Reading</div><div class="act-detail"></div></div></div>
+    <div class="block"><div class="time-col">2200</div><div class="act rest"><div class="act-name">Sleep</div><div class="act-detail"></div></div></div>
+  </div>
+</div>
+
+<!-- ===== WEEKEND HOME ===== -->
+<div class="page" id="page-we-home">
+  <div class="slabel">// WEEKEND HOME · SAT + SUN · PRIMARY OUTPUT DAYS</div>
+  <div class="rule">Saturday is the biggest physical day of the week. Sunday is technical skill and intellectual work. Together these two days build the capabilities that weekday training supports.</div>
+
+  <div class="day-header" style="color:var(--red)">SATURDAY — FULL OUTPUT DAY</div>
+  <div class="timeline">
+    <div class="block"><div class="time-col">0800</div><div class="act rest"><div class="act-name">Natural Wake</div><div class="act-detail">No alarm. Body needs the sleep after the week.</div></div></div>
+    <div class="block"><div class="time-col">0830</div><div class="act eat"><div class="act-name">Breakfast — Preload</div><div class="act-detail">Full meal with carbs. You are about to cycle 12km, swim 3km, and lift. Fuel for all of it now.</div></div></div>
+    <div class="block"><div class="time-col">0930</div><div class="act train"><div class="act-name">Cycle to Palawan — 12km</div><div class="act-detail">Via West Coast Park coastal path. Fat bike resistance is intentional — this is your warmup. Nasal breathing. No rushing.</div></div></div>
+    <div class="block"><div class="time-col">1045</div><div class="act train"><div class="act-name">Palawan Open Water Swim — 3km</div><div class="act-detail">Freestyle only. Shore to limit line is 500m — 6 laps. Pace is secondary to completion. Aerobic base work, not racing. Acclimatise to current before committing to distance.</div></div></div>
+    <div class="block"><div class="time-col">1230</div><div class="act admin"><div class="act-name">Shower + Transition</div><div class="act-detail">Rinse at beach. Change to dry kit. Light snack — banana.</div></div></div>
+    <div class="block"><div class="time-col">1300</div><div class="act train"><div class="act-name">Cycle to Gym</div><div class="act-detail">Active recovery between swim and lifting. Easy pace.</div></div></div>
+    <div class="block"><div class="time-col">1345</div><div class="act eat"><div class="act-name">Lunch — Before Lifting</div><div class="act-detail">Protein and carbs. Not optional after a 3km swim.</div></div></div>
+    <div class="block"><div class="time-col">1430</div><div class="act train"><div class="act-name">Compound Lifting — 60 min</div><div class="act-detail">Deadlift, overhead press, weighted carries. Heavy and controlled. Log every set — progressive overload every session.</div></div></div>
+    <div class="block"><div class="time-col">1545</div><div class="act train"><div class="act-name">Joint Bulletproofing — 20 min</div><div class="act-detail">Achilles drills, Nordic curls, hip openers. Always after lifting — never skip.</div></div></div>
+    <div class="block"><div class="time-col">1615</div><div class="act admin"><div class="act-name">Shower + Cycle Home</div><div class="act-detail">Easy ride back. Cool down.</div></div></div>
+    <div class="block"><div class="time-col">1730</div><div class="act eat"><div class="act-name">Dinner — Recovery Meal</div><div class="act-detail">Biggest meal of the week. Body needs to rebuild tonight.</div></div></div>
+    <div class="block"><div class="time-col">1830</div><div class="act mind"><div class="act-name">Shows / Rest</div><div class="act-detail">Fully earned. Watch whatever you want.</div></div></div>
+    <div class="block"><div class="time-col">2200</div><div class="act rest"><div class="act-name">Sleep</div><div class="act-detail">Body has done serious work. Sleep is the adaptation window.</div></div></div>
+  </div>
+
+  <div class="day-header" style="color:var(--blue)">SUNDAY — TECHNICAL + INTELLECTUAL DAY</div>
+  <div class="timeline">
+    <div class="block"><div class="time-col">0900</div><div class="act rest"><div class="act-name">Slow Wake</div><div class="act-detail">No alarm. Sleep in if the body asks.</div></div></div>
+    <div class="block"><div class="time-col">0930</div><div class="act eat"><div class="act-name">Breakfast</div><div class="act-detail">Relaxed. No rushing.</div></div></div>
+    <div class="block"><div class="time-col">1000</div><div class="act mind"><div class="act-name">Deep Reading + Writing — 90 min</div><div class="act-detail">Longer reading session — book or long-form geopolitical analysis. Follow with 30 min writing. Sunday is the intellectual anchor of the week.</div></div></div>
+    <div class="block"><div class="time-col">1130</div><div class="act mind"><div class="act-name">CNA Weekly Review — 30 min</div><div class="act-detail">Review the week's major developments. Write 3 bullet points on what shifted geopolitically. File it.</div></div></div>
+    <div class="block"><div class="time-col">1200</div><div class="act eat"><div class="act-name">Lunch — Light</div><div class="act-detail">Before climbing. Not so full that it slows you on the wall.</div></div></div>
+    <div class="block"><div class="time-col">1230</div><div class="act train"><div class="act-name">Cycle to Boulder+ Chevrons — 3.5km</div><div class="act-detail">15 min. This is your climbing warmup.</div></div></div>
+    <div class="block"><div class="time-col">1300</div><div class="act train"><div class="act-name">Bouldering — 2–2.5 hrs</div><div class="act-detail">Coach-guided when available. Technique over grade — movement quality matters most at this stage. Warm up on easy routes, work one project, cool down. Never push through sharp finger pain.</div></div></div>
+    <div class="block"><div class="time-col">1530</div><div class="act combat"><div class="act-name">MMA / Krav Maga Drills — 30 min</div><div class="act-detail">Pad work, shadow drilling, technique review. Maintain the skill — don't destroy the body the day before the week starts again.</div></div></div>
+    <div class="block"><div class="time-col">1630</div><div class="act admin"><div class="act-name">Shower + Cycle Home</div><div class="act-detail"></div></div></div>
+    <div class="block"><div class="time-col">1730</div><div class="act eat"><div class="act-name">Dinner</div><div class="act-detail">Proper meal to close the weekend.</div></div></div>
+    <div class="block"><div class="time-col">1930</div><div class="act mind"><div class="act-name">Weekly Report — 10 min</div><div class="act-detail">Log the week. See the Reporting tab for the format.</div></div></div>
+    <div class="block"><div class="time-col">2200</div><div class="act rest"><div class="act-name">Sleep</div><div class="act-detail">Start the week rested.</div></div></div>
+  </div>
+</div>
+
+<!-- ===== WEEKDAY CAMP ===== -->
+<div class="page" id="page-wd-camp">
+  <div class="slabel">// WEEKDAY CAMP · MON–FRI · DAMAGE LIMITATION MODE</div>
+  <div class="note">⚑ IN CAMP — SAF controls the schedule. Your job is to preserve what you've built: eat all three meals, do statics morning and night, read in every dead block. Don't hero the SAF training — conserve for what matters.</div>
+  <div class="timeline">
+    <div class="block"><div class="time-col">0400</div><div class="act rest"><div class="act-name">Wake</div><div class="act-detail">Camp standard.</div></div></div>
+    <div class="block"><div class="time-col">0415</div><div class="act train"><div class="act-name">Morning Statics — 10 min</div><div class="act-detail">Push-ups to failure plus assisted. Sit-ups to target. Every single morning — non-negotiable. This is your only controllable training variable in camp.</div></div></div>
+    <div class="block"><div class="time-col">0430</div><div class="act eat"><div class="act-name">Breakfast</div><div class="act-detail">Eat everything. Whatever the cookhouse serves — eat it all. Long day ahead.</div></div></div>
+    <div class="block"><div class="time-col">0500</div><div class="act admin"><div class="act-name">Camp Activities</div><div class="act-detail">Training, drills, duties as scheduled. Manage your effort — don't go all out on everything. Save energy where you can.</div></div></div>
+    <div class="block"><div class="time-col">1200</div><div class="act eat"><div class="act-name">Lunch — Eat the Rice</div><div class="act-detail">All of it. Protein and vegetables. This is non-negotiable on physical training days.</div></div></div>
+    <div class="block"><div class="time-col">1230</div><div class="act mind"><div class="act-name">Admin Time — Reading</div><div class="act-detail">Any dead time between activities — read. Keep a book in the pack. Use every gap.</div></div></div>
+    <div class="block"><div class="time-col">1800</div><div class="act eat"><div class="act-name">Dinner</div><div class="act-detail">Eat dinner. Do not skip. Protein minimum if nothing else appeals.</div></div></div>
+    <div class="block"><div class="time-col">1830</div><div class="act train"><div class="act-name">Evening Statics + Lower Back Stretch — 15 min</div><div class="act-detail">Second push-up and sit-up block. Then: knee to chest pulls 30 sec each side, supine twist each side, cat-cow 10 reps. Every night.</div></div></div>
+    <div class="block"><div class="time-col">1900</div><div class="act mind"><div class="act-name">Reading / Writing — 1 hr</div><div class="act-detail">Book or analytical writing. No social media. Intellectual maintenance.</div></div></div>
+    <div class="block"><div class="time-col">2000</div><div class="act rest"><div class="act-name">Sleep</div><div class="act-detail">Early sleep in camp. Every extra hour is recovery. Don't fight it.</div></div></div>
+  </div>
+</div>
+
+<!-- ===== WEEKEND CAMP ===== -->
+<div class="page" id="page-we-camp">
+  <div class="slabel">// WEEKEND CAMP · BOOKOUT FRI ~1545 · BOOKIN SUN ~1900</div>
+  <div class="note">⚑ You have roughly 48 hours. Friday night is recovery. Saturday is the full output day. Sunday is climbing then book in. Don't waste the window.</div>
+
+  <div class="day-header" style="color:var(--gold)">FRIDAY — BOOKOUT + RECOVERY</div>
+  <div class="timeline">
+    <div class="block"><div class="time-col">0415</div><div class="act train"><div class="act-name">Morning Statics</div><div class="act-detail">Last camp statics before the weekend.</div></div></div>
+    <div class="block"><div class="time-col">0430</div><div class="act eat"><div class="act-name">Breakfast in Camp</div><div class="act-detail">Eat fully. Long day ahead.</div></div></div>
+    <div class="block"><div class="time-col">1200</div><div class="act eat"><div class="act-name">Lunch Before Bookout</div><div class="act-detail">Eat before you leave regardless of timing. Don't leave camp hungry.</div></div></div>
+    <div class="block"><div class="time-col">1545</div><div class="act admin"><div class="act-name">Bookout</div><div class="act-detail">Travel home. Decompress on the bus — phone down if possible.</div></div></div>
+    <div class="block"><div class="time-col">1700</div><div class="act admin"><div class="act-name">Home — Reset</div><div class="act-detail">Shower properly. Laundry in. 20 min decompression — no obligations yet.</div></div></div>
+    <div class="block"><div class="time-col">1730</div><div class="act mind"><div class="act-name">Grandmother Time</div><div class="act-detail">Sit with her. No phone. Give the time genuinely.</div></div></div>
+    <div class="block"><div class="time-col">1900</div><div class="act eat"><div class="act-name">Dinner</div><div class="act-detail">Something real. Not cookhouse.</div></div></div>
+    <div class="block"><div class="time-col">1930</div><div class="act mind"><div class="act-name">Shows / Reading</div><div class="act-detail">Free time. Earned. Don't fill it with guilt.</div></div></div>
+    <div class="block"><div class="time-col">2230</div><div class="act rest"><div class="act-name">Sleep</div><div class="act-detail">Early. Saturday is a full output day.</div></div></div>
+  </div>
+
+  <div class="day-header" style="color:var(--red)">SATURDAY — FULL OUTPUT (same as Home Weekend)</div>
+  <div class="timeline">
+    <div class="block"><div class="time-col">0800</div><div class="act rest"><div class="act-name">Natural Wake</div><div class="act-detail">No alarm.</div></div></div>
+    <div class="block"><div class="time-col">0830</div><div class="act eat"><div class="act-name">Breakfast — Preload</div><div class="act-detail">Full carb-heavy meal before the long session.</div></div></div>
+    <div class="block"><div class="time-col">0930</div><div class="act train"><div class="act-name">Cycle → Swim → Gym</div><div class="act-detail">12km cycle to Palawan. 3km open water swim. Lunch. Compound lifting 60 min. Joint bulletproofing 20 min. Cycle home. See Weekend Home tab for full detail on each block.</div></div></div>
+    <div class="block"><div class="time-col">1730</div><div class="act eat"><div class="act-name">Dinner — Recovery Meal</div><div class="act-detail">Biggest meal of the week.</div></div></div>
+    <div class="block"><div class="time-col">1830</div><div class="act mind"><div class="act-name">Rest</div><div class="act-detail">Personal time. Fully earned.</div></div></div>
+    <div class="block"><div class="time-col">2200</div><div class="act rest"><div class="act-name">Sleep</div><div class="act-detail">Sunday climbing needs a fresh body.</div></div></div>
+  </div>
+
+  <div class="day-header" style="color:var(--blue)">SUNDAY — CLIMBING + BOOK IN</div>
+  <div class="timeline">
+    <div class="block"><div class="time-col">0900</div><div class="act rest"><div class="act-name">Slow Wake</div><div class="act-detail"></div></div></div>
+    <div class="block"><div class="time-col">0930</div><div class="act eat"><div class="act-name">Breakfast</div><div class="act-detail">Relaxed.</div></div></div>
+    <div class="block"><div class="time-col">1000</div><div class="act mind"><div class="act-name">Reading + Weekly Report — 90 min</div><div class="act-detail">60 min reading. Then fill in the weekly report before the week resets. See Reporting tab.</div></div></div>
+    <div class="block"><div class="time-col">1200</div><div class="act eat"><div class="act-name">Lunch — Light</div><div class="act-detail">Before climbing.</div></div></div>
+    <div class="block"><div class="time-col">1230</div><div class="act train"><div class="act-name">Cycle to Boulder+ Chevrons</div><div class="act-detail">3.5km, 15 min.</div></div></div>
+    <div class="block"><div class="time-col">1300</div><div class="act train"><div class="act-name">Bouldering — 2 hrs</div><div class="act-detail">Technique focus. Coach when available.</div></div></div>
+    <div class="block"><div class="time-col">1530</div><div class="act combat"><div class="act-name">MMA Drills — 30 min</div><div class="act-detail">Light technical work. Don't burn out before book-in.</div></div></div>
+    <div class="block"><div class="time-col">1630</div><div class="act admin"><div class="act-name">Shower + Return Home</div><div class="act-detail"></div></div></div>
+    <div class="block"><div class="time-col">1730</div><div class="act eat"><div class="act-name">Dinner</div><div class="act-detail">Last proper meal before cookhouse.</div></div></div>
+    <div class="block"><div class="time-col">1800</div><div class="act admin"><div class="act-name">Pack + Prep</div><div class="act-detail">20 min. Should be routine.</div></div></div>
+    <div class="block"><div class="time-col">1900</div><div class="act admin"><div class="act-name">Book In — Return by 1945</div><div class="act-detail"></div></div></div>
+  </div>
+</div>
+
+<!-- ===== EXERCISES ===== -->
+<div class="page" id="page-tut-ex">
+  <div class="slabel">// HOW TO DO EACH MOVEMENT — READ BEFORE YOU DO IT</div>
+
+  <div style="font-family:'Bebas Neue',sans-serif;font-size:16px;color:var(--red);letter-spacing:3px;margin-bottom:12px;">STRENGTH LIFTS</div>
+
+  <div class="ex-card strength">
+    <div class="ex-name">DEADLIFT</div><div class="ex-sets">3–4 SETS · 5 REPS · REST 3 MIN</div>
+    <div class="ex-how">Feet hip-width, bar over mid-foot. Hinge at the hips — push them back. Grab bar just outside your legs. Big breath, brace your stomach hard. Drive your feet through the floor and stand tall. Lower by pushing hips back first.</div>
+    <div class="ex-wrong">Wrong: Rounding the lower back, jerking the bar, not bracing before the pull.</div>
+    <div class="ex-why">The most important lift for the Explorer body. Builds everything that carries heavy loads over long distances — hamstrings, glutes, back.</div>
+  </div>
+
+  <div class="ex-card strength">
+    <div class="ex-name">OVERHEAD PRESS</div><div class="ex-sets">3 SETS · 6–8 REPS · REST 2 MIN</div>
+    <div class="ex-how">Dumbbells at shoulder height, palms forward. Brace core — don't let lower back arch. Press straight up until arms locked. Lower slowly. Ribs down the whole time.</div>
+    <div class="ex-wrong">Wrong: Flaring ribs, leaning back, pressing forward instead of straight up.</div>
+    <div class="ex-why">Shoulder strength for climbing, swimming, overhead carrying. Protects the shoulder joint long-term.</div>
+  </div>
+
+  <div class="ex-card strength">
+    <div class="ex-name">GOBLET SQUAT</div><div class="ex-sets">3 SETS · 8–10 REPS · REST 2 MIN</div>
+    <div class="ex-how">Hold kettlebell at chest. Feet shoulder-width, toes slightly out. Sit down between your knees — not forward over your toes. Chest up. Drive through heels to stand.</div>
+    <div class="ex-wrong">Wrong: Heels rising, knees caving, chest falling forward.</div>
+    <div class="ex-why">Leg endurance and hip mobility together. Direct preparation for loaded trekking and climbing.</div>
+  </div>
+
+  <div class="ex-card strength">
+    <div class="ex-name">KETTLEBELL SWING</div><div class="ex-sets">3 SETS · 15 REPS · REST 90 SEC</div>
+    <div class="ex-how">Feet hip-width, kettlebell in front. Hinge at hips, swing it back between legs. Drive hips forward explosively — bell floats to chest height on its own. Hip snap, not a squat, not an arm raise. Let it fall back and repeat.</div>
+    <div class="ex-wrong">Wrong: Squatting instead of hinging, pulling with arms, rounding the lower back.</div>
+    <div class="ex-why">Explosive hip power that transfers directly to swimming kick, running, and loaded carry endurance.</div>
+  </div>
+
+  <div class="ex-card strength">
+    <div class="ex-name">KETTLEBELL SNATCH</div><div class="ex-sets">3 SETS · 5 REPS EACH ARM · REST 2 MIN</div>
+    <div class="ex-how">One hand on bell. Swing back, drive hips, pull elbow high. As it rises, punch your hand through to the sky — lands softly above your head, arm straight. Lower carefully. Learn slow before adding weight.</div>
+    <div class="ex-wrong">Wrong: Banging the wrist, muscling it up with the arm, rushing technique.</div>
+    <div class="ex-why">Full body explosive power. Builds grip, coordination, and shoulder stability — everything climbing and swimming demand.</div>
+  </div>
+
+  <div style="font-family:'Bebas Neue',sans-serif;font-size:16px;color:var(--blue);letter-spacing:3px;margin:24px 0 12px;">KNEE REINFORCEMENT</div>
+
+  <div class="ex-card mobility">
+    <div class="ex-name">TERMINAL KNEE EXTENSION (Banded)</div><div class="ex-sets">3 SETS · 15 REPS EACH SIDE · DAILY</div>
+    <div class="ex-how">Anchor a resistance band to something fixed at knee height. Loop it behind your knee. Stand facing the anchor, slight tension on the band. Start with knee slightly bent. Straighten the knee fully against the band resistance, squeezing the quad hard at the top. Slow and controlled — 2 seconds out, 2 seconds back.</div>
+    <div class="ex-wrong">Wrong: Moving fast, not fully extending, letting the band do all the work on the return.</div>
+    <div class="ex-why">Directly strengthens the VMO — the teardrop muscle above the kneecap that stabilises it during movement. Weak VMO is one of the primary causes of knee pain under load.</div>
+  </div>
+
+  <div class="ex-card mobility">
+    <div class="ex-name">SEATED SINGLE-LEG EXTENSION (Step-off)</div><div class="ex-sets">3 SETS · 10 REPS EACH SIDE</div>
+    <div class="ex-how">Sit on a bench or box edge. One leg hanging freely. Slowly extend that leg to fully straight, hold 2 seconds at the top squeezing the quad. Lower slowly over 3 seconds. Add a light weight at the ankle as it gets easier.</div>
+    <div class="ex-wrong">Wrong: Swinging the leg up, not achieving full extension, dropping it fast.</div>
+    <div class="ex-why">Isolates the quad around the knee joint. Builds the strength that protects the knee during every squat, run, and loaded descent.</div>
+  </div>
+
+  <div class="ex-card mobility">
+    <div class="ex-name">NORDIC CURL</div><div class="ex-sets">3 SETS · 5 REPS · REST 2 MIN</div>
+    <div class="ex-how">Anchor feet under something heavy — sofa, beam, ask someone to hold them. Kneel upright. Lower your body toward the floor as slowly as possible by straightening your knees. Catch yourself with hands when you can't hold. Push back to start.</div>
+    <div class="ex-wrong">Wrong: Going fast, short range, skipping because it's hard.</div>
+    <div class="ex-why">Most effective hamstring exercise known. Hamstrings protect the knee from the back — weak hamstrings mean vulnerable knees under load. The harder this feels, the more you need it.</div>
+  </div>
+
+  <div class="ex-card mobility">
+    <div class="ex-name">SWISS BALL HAMSTRING CURL</div><div class="ex-sets">3 SETS · 10 REPS</div>
+    <div class="ex-how">Lie on your back, heels on a Swiss ball, hips off the floor. Drive hips up into a bridge. From there, curl the ball toward your glutes by bending your knees. Straighten legs back out. Keep hips up throughout — don't let them drop between reps.</div>
+    <div class="ex-wrong">Wrong: Letting hips sag, rushing the extension, not maintaining the bridge.</div>
+    <div class="ex-why">Trains the hamstring in both hip extension and knee flexion simultaneously — more functional than a lying leg curl machine.</div>
+  </div>
+
+  <div style="font-family:'Bebas Neue',sans-serif;font-size:16px;color:var(--green);letter-spacing:3px;margin:24px 0 12px;">ANKLE + ACHILLES</div>
+
+  <div class="ex-card mobility">
+    <div class="ex-name">ACHILLES WALL LEAN</div><div class="ex-sets">DAILY · 3 MIN EACH SIDE</div>
+    <div class="ex-how">Face a wall, hands on wall for balance. One foot forward close to the wall, one foot back. Keep the back heel flat on the ground. Lean your whole body forward slowly until you feel a deep stretch up the back of the ankle and calf. Hold 30 seconds, release, repeat. Progress by moving the back foot further away over weeks.</div>
+    <div class="ex-wrong">Wrong: Letting the back heel lift off, bouncing instead of holding, skipping days.</div>
+    <div class="ex-why">Tendons adapt 3x slower than muscle. This is 3 minutes that prevents 6-month Achilles injuries. Daily, without exception.</div>
+  </div>
+
+  <div class="ex-card mobility">
+    <div class="ex-name">LOADED CALF RAISE ON PLATFORM</div><div class="ex-sets">3 SETS · 15 REPS · SLOW TEMPO</div>
+    <div class="ex-how">Stand on the edge of a step with your heels hanging off. Hold dumbbells or a barbell for load. Lower your heels as far below the step as possible — feel the deep Achilles stretch. Then rise as high as you can onto your toes. 3 seconds down, 1 second up. Single leg version is harder — progress to it when ready.</div>
+    <div class="ex-wrong">Wrong: Rushing, not getting the full range at the bottom, using momentum.</div>
+    <div class="ex-why">Directly loads and strengthens the Achilles tendon under tension. The slow eccentric (lowering phase) is where the tendon adaptation happens.</div>
+  </div>
+
+  <div style="font-family:'Bebas Neue',sans-serif;font-size:16px;color:var(--purple);letter-spacing:3px;margin:24px 0 12px;">HIP MOBILITY</div>
+
+  <div class="ex-card mobility">
+    <div class="ex-name">SEATED HIP FLIPS</div><div class="ex-sets">3 SETS · 5 REPS EACH SIDE</div>
+    <div class="ex-how">Sit on the floor or a low bench, one leg straight, one bent with the knee pointing out to the side. Slowly rotate the bent knee from pointing outward to pointing inward — like a windshield wiper. The movement comes from the hip socket, not the knee. Slow and controlled throughout.</div>
+    <div class="ex-wrong">Wrong: Moving the foot instead of the hip, forcing range you don't have yet, going fast.</div>
+    <div class="ex-why">Trains internal hip rotation — the range most people lose first. Critical for swimming kick efficiency, climbing footwork placement, and running mechanics.</div>
+  </div>
+
+  <div class="ex-card mobility">
+    <div class="ex-name">BULGARIAN SPLIT SQUAT OPENER</div><div class="ex-sets">3 SETS · 10 REPS EACH SIDE</div>
+    <div class="ex-how">Rear foot elevated on a chair or bench, laces down. Front foot far enough forward that your front knee stays directly over your ankle. Hold something for balance if needed. Sink straight down — not forward — until you feel a deep stretch in the hip flexor of the rear leg. Stand back up slowly.</div>
+    <div class="ex-wrong">Wrong: Front knee diving past the toes, leaning the torso forward, rushing the descent.</div>
+    <div class="ex-why">Your lower back pain on waking is largely tight hip flexors. This fixes it progressively. Also builds single-leg strength critical for uneven terrain and climbing.</div>
+  </div>
+
+  <div class="ex-card mobility">
+    <div class="ex-name">SPIDERMAN SHIFTS WITH KETTLEBELL</div><div class="ex-sets">3 SETS · 8 REPS EACH SIDE</div>
+    <div class="ex-how">Start in a low push-up position, kettlebell between your hands. Step one foot forward as far outside your hand as possible — deep lunge. Hold the kettlebell with both hands. Shift your weight forward over the front foot and let the hip open. Hold 2 seconds feeling the deep groin and hip stretch. Step back, switch sides.</div>
+    <div class="ex-wrong">Wrong: Not getting the foot far enough forward, standing the torso up too much, rushing through it.</div>
+    <div class="ex-why">Opens hip flexors and groin simultaneously under load. Directly improves running stride length and hip position on the climbing wall.</div>
+  </div>
+
+  <div class="ex-card mobility">
+    <div class="ex-name">HIP OPENER — ELEVATED LEG SWING</div><div class="ex-sets">3 SETS · 10 REPS EACH SIDE</div>
+    <div class="ex-how">Stand beside a box or bench. Place one foot on top of it with the knee bent outward — like a pigeon pose standing up. Hold something for balance. From there, push your hips forward gently and hold the stretch for 2 seconds. Release. Repeat. The elevated surface increases the hip flexor and groin stretch compared to floor work.</div>
+    <div class="ex-wrong">Wrong: Compensating by twisting the lower back instead of opening the hip, not holding the stretch.</div>
+    <div class="ex-why">Directly replicates the hip position needed for high foot placements in climbing and long stride running. Builds the range you need before you need it on a wall or mountain.</div>
+  </div>
+
+  <div style="font-family:'Bebas Neue',sans-serif;font-size:16px;color:var(--gold);letter-spacing:3px;margin:24px 0 12px;">SHOULDERS + CORE</div>
+
+  <div class="ex-card mobility">
+    <div class="ex-name">PLATE PUSH (Shoulder + Core)</div><div class="ex-sets">3 SETS · 20 METRES · REST 90 SEC</div>
+    <div class="ex-how">Place a weight plate on a smooth floor. Get into a push-up position with both hands on the plate. Push it forward across the floor for 20 metres, keeping your body in a straight plank line. Hips don't rise. Core stays braced the whole time. Turn around and push back.</div>
+    <div class="ex-wrong">Wrong: Letting hips pike up, losing the plank position, resting between lengths.</div>
+    <div class="ex-why">Loads the shoulder stabilisers and deep core simultaneously. More functional than isolated shoulder raises — directly builds the stability you need for climbing and open water swimming.</div>
+  </div>
+
+  <div class="ex-card mobility">
+    <div class="ex-name">BACK EXTENSION — HAMSTRING FOCUS</div><div class="ex-sets">3 SETS · 10 REPS</div>
+    <div class="ex-how">On a back extension machine or GHD, anchor your feet and position your hips at the pad edge. Start hanging forward toward the floor. Drive back up to horizontal by squeezing your hamstrings and glutes — not your lower back. Hold 2 seconds at the top. Lower slowly.</div>
+    <div class="ex-wrong">Wrong: Arching the lower back to rise instead of using the hamstrings, going past horizontal, rushing.</div>
+    <div class="ex-why">Trains the hamstrings in hip extension — the pulling motion that protects your lower back and directly powers open water swimming kick and running stride.</div>
+  </div>
+
+  <div style="font-family:'Bebas Neue',sans-serif;font-size:16px;color:var(--gold);letter-spacing:3px;margin:24px 0 12px;">CARDIO</div>
+
+  <div class="ex-card cardio">
+    <div class="ex-name">ZONE 2 RUN</div><div class="ex-sets">50–75 MIN · NASAL BREATHING ONLY</div>
+    <div class="ex-how">Run slow enough to hold a full conversation without gasping. Nasal breathing only — if you need to open your mouth, slow down or walk. This feels embarrassingly slow at first. That's correct. Cadence target: 85–90 steps per minute.</div>
+    <div class="ex-wrong">Wrong: Going faster because it feels easy, mouth breathing, treating it like a race.</div>
+    <div class="ex-why">Builds the aerobic engine. Foundation for swimming endurance, trekking capacity, and recovery speed between hard efforts.</div>
+  </div>
+
+  <div class="ex-card cardio">
+    <div class="ex-name">THRESHOLD RUN</div><div class="ex-sets">WARM UP 10 MIN · 30 MIN HARD · COOL DOWN 10 MIN</div>
+    <div class="ex-how">Warm up easy 10 min. Then run at a pace that's hard but holdable — a few words but not full sentences. Hold that for 30 minutes. Cool down easy. Heart rate around 85% of your max.</div>
+    <div class="ex-wrong">Wrong: Starting too fast, skipping the warmup, going all out and dying halfway.</div>
+    <div class="ex-why">This is what actually improves run times. Trains the intensity that timed runs and real-world sustained effort demand.</div>
+  </div>
+
+  <div class="ex-card cardio">
+    <div class="ex-name">SPRINT INTERVALS</div><div class="ex-sets">6–8 ROUNDS · 30 SEC SPRINT · 2.5 MIN WALK</div>
+    <div class="ex-how">After warmup jog, sprint as hard as you can for 30 seconds. Walk slowly for 2.5 minutes. Full recovery between each. Repeat 6–8 times. Each sprint is maximum effort.</div>
+    <div class="ex-wrong">Wrong: Jogging instead of sprinting, cutting rest short, doing this fatigued.</div>
+    <div class="ex-why">Builds running power and the fast-twitch muscle needed for the final push in any timed effort.</div>
+  </div>
+</div>
+
+<!-- ===== INTENSITY / LOADING ===== -->
+<div class="page" id="page-tut-load">
+  <div class="slabel">// HOW TO GET STRONGER AND FITTER OVER TIME</div>
+
+  <div class="rule"><strong>The one rule:</strong> Every time something feels easy, make it harder next session. Your body only adapts to stress it hasn't seen before. Same thing every week = same result every week.</div>
+
+  <div class="load-block">
+    <div class="load-title">LIFTS — Deadlift, Press, Squat</div>
+    <div class="load-text">Start at a weight where you can complete all reps with perfect form but the last 2 are hard. Write it down. Next session, add 2.5–5kg. Complete all reps cleanly — add weight next time. Fail to complete the reps — stay at the same weight until you do.</div>
+    <div class="load-example">
+      WEEK 1: Deadlift 60kg × 5 × 3 ✓<br>
+      WEEK 2: Deadlift 65kg × 5 × 3 ✓<br>
+      WEEK 3: Deadlift 70kg — got 4 on last set only<br>
+      WEEK 4: Deadlift 70kg again — complete all 5 ✓<br>
+      WEEK 5: Deadlift 72.5kg × 5 × 3
+    </div>
+  </div>
+
+  <div class="load-block">
+    <div class="load-title">KETTLEBELL — Swings and Snatches</div>
+    <div class="load-text">Start with 10kg. Once all reps feel clean and the last few aren't hard, move to 16kg. Don't rush the snatch — technique must be solid before adding weight. Bad snatch technique with heavy weight injures the wrist and shoulder.</div>
+    <div class="load-example">
+      MONTH 1–2: 10kg — build technique first<br>
+      MONTH 3: 16kg swings, 10kg snatches still<br>
+      MONTH 4–5: 16kg snatches, 20kg swings<br>
+      MONTH 6+: 20kg snatches when technique is completely clean
+    </div>
+  </div>
+
+  <div class="load-block">
+    <div class="load-title">PUSH-UPS AND SIT-UPS</div>
+    <div class="load-text">Track your daily max. Once you hit your target cleanly, slow the tempo — 3 seconds down, 1 second up. Then add a weight plate on chest for sit-ups, or a weighted vest for push-ups. Small consistent jumps beat big inconsistent ones.</div>
+    <div class="load-example">
+      NOW: 30 push-ups clean<br>
+      NEXT: 35 clean — add 1 rep every 3–4 days<br>
+      THEN: Same reps but 3 sec down tempo<br>
+      THEN: Add 5kg vest, restart from lower rep count
+    </div>
+  </div>
+
+  <div class="load-block">
+    <div class="load-title">CLIMBING</div>
+    <div class="load-text">Grade progression is guided by your coach. What you control is volume. Start by completing sessions without finger pain. Once consistent, add one route per session per month. Never push through sharp finger pain — tendons take months to adapt and are slow to heal.</div>
+    <div class="load-example">
+      MONTH 1: 6 routes, white and yellow<br>
+      MONTH 2: 8 routes, try orange<br>
+      MONTH 3: 10 routes, work one project route<br>
+      MONTH 4+: Coach guides grade progression
+    </div>
+  </div>
+
+  <div class="load-block">
+    <div class="load-title">OPEN WATER SWIMMING</div>
+    <div class="load-text">Hold 3km until it feels comfortable — you finish without feeling destroyed. Then add 500m every 4–6 weeks, not every week. The open water is unpredictable — don't chase distance at the expense of safety or form.</div>
+    <div class="load-example">
+      MONTHS 1–2: 3km — build comfort<br>
+      MONTHS 3–4: 3.5km<br>
+      MONTHS 5–6: 4km<br>
+      MONTHS 7–8: 5km<br>
+      YEAR 2+: Current resistance, depth, breath-hold work
+    </div>
+  </div>
+
+  <div class="load-block">
+    <div class="load-title">RUNNING — For Heavier Athletes</div>
+    <div class="load-text">You cannot jump to the same mileage as lighter runners — your joints take more impact per step. Build gradually. Mix running with low-impact cardio — cycling and swimming build the aerobic engine without beating up your legs. Respect the volume and earn it week by week.</div>
+    <div class="load-example">
+      MONTH 1: 3km easy runs, 2x per week<br>
+      MONTH 2: 5km easy, add one threshold session<br>
+      MONTH 3: Add weekly sprint session<br>
+      MONTH 4+: Extend long run to 7–10km as body allows
+    </div>
+  </div>
+
+  <div class="rule gold"><strong>Always write it down.</strong> If you don't log it, you have no way to know if you're actually progressing. The log is your evidence when motivation is low.</div>
+</div>
+
+<!-- ===== INTELLIGENCE ===== -->
+<div class="page" id="page-tut-intel">
+  <div class="slabel">// INTELLIGENCE REPORTING — THREE TIERS · PROGRESSIVELY HARDER</div>
+
+  <div class="rule"><strong>The goal:</strong> Train your analytical mind the same way you train your body — consistent daily input, weekly synthesis, monthly output. The knife gets sharp through repetition and increasing resistance.</div>
+
+  <div class="load-block">
+    <div class="load-title">TIER 1 — DAILY OBSERVATION · MONTHS 1–3</div>
+    <div class="load-text">5 minutes. One source. One event. One sentence on what it actually means — not what it says, what it means. Forces precision. Most people summarise. You analyse.</div>
+    <div class="load-example">
+FORMAT:<br>
+DATE: [date]<br>
+SOURCE: [CNA / Straits Times / Reuters / Al Jazeera / etc]<br>
+EVENT: [1 sentence — what happened]<br>
+SIGNIFICANCE: [1 sentence — why it matters beyond the surface]<br><br>
+EXAMPLE:<br>
+DATE: 10 May 2026<br>
+SOURCE: Reuters<br>
+EVENT: US Treasury announced new sanctions on three Chinese semiconductor firms.<br>
+SIGNIFICANCE: Signals escalation of tech decoupling beyond Huawei — the target list is widening to mid-tier suppliers, suggesting a systemic rather than targeted strategy.
+    </div>
+  </div>
+
+  <div class="load-block">
+    <div class="load-title">TIER 2 — WEEKLY SYNTHESIS · MONTHS 4–6</div>
+    <div class="load-text">20 minutes every Sunday. Take the three most significant developments from your daily observations that week. Write one paragraph — 150 words minimum — connecting them. What is the thread? What force is moving underneath all three? This is where pattern recognition develops.</div>
+    <div class="load-example">
+FORMAT:<br>
+WEEK OF: [date range]<br>
+DEVELOPMENT 1: [1 line]<br>
+DEVELOPMENT 2: [1 line]<br>
+DEVELOPMENT 3: [1 line]<br>
+CONNECTING THREAD: [150+ words — what links these and why it matters]<br>
+BLIND SPOT: [1 sentence — what is most people missing about this week]<br><br>
+GRADING YOUR OWN WORK:<br>
+Poor — you described three separate events<br>
+Average — you found a theme connecting them<br>
+Good — you identified a structural force driving all three<br>
+Sharp — you predicted what comes next from the pattern
+    </div>
+  </div>
+
+  <div class="load-block">
+    <div class="load-title">TIER 3 — MONTHLY ANALYTICAL PIECE · MONTHS 7–12</div>
+    <div class="load-text">1 hour. First Sunday of every month. 500 words minimum. Pick one geopolitical theme you have been tracking across your daily and weekly logs. Write a structured argument — what is happening, why it is happening, what most analysis gets wrong about it, and what comes next. This is your sharpest output.</div>
+    <div class="load-example">
+STRUCTURE:<br>
+TITLE: [give it a real title — forces clarity of thesis]<br>
+SITUATION: [what is actually happening — 100 words]<br>
+DRIVERS: [what structural forces are causing it — 150 words]<br>
+COMMON MISCONCEPTION: [what mainstream analysis gets wrong — 100 words]<br>
+TRAJECTORY: [where this goes in 6–12 months — 100 words]<br>
+WILD CARD: [the factor most people aren't watching — 50 words]<br><br>
+DOMAINS TO ROTATE THROUGH:<br>
+— Southeast Asian security and ASEAN dynamics<br>
+— US-China strategic competition<br>
+— Middle East realignment post-Abraham Accords<br>
+— African resource competition and Chinese infrastructure<br>
+— European strategic autonomy and NATO fracture points<br>
+— BRICS de-dollarisation and monetary system shifts<br>
+— Technology as geopolitical weapon — chips, AI, cyber<br>
+— Climate as strategic variable — water, migration, food<br>
+— Non-state actors — cartels, PMCs, insurgencies<br>
+— Singapore's strategic positioning — always relevant
+    </div>
+  </div>
+
+  <div class="load-block">
+    <div class="load-title">TIER 4 — YEAR 2 AND BEYOND · CROSS-REFERENCING YOUR OWN ARCHIVE</div>
+    <div class="load-text">Once you have 12 months of monthly pieces, your analysis changes. Now you start each monthly piece by reviewing what you wrote 6 and 12 months ago on the same theme. Were you right? Where did your model fail? Update your thinking explicitly. This is the difference between someone who consumes analysis and someone who builds a framework.</div>
+    <div class="load-example">
+ADD TO MONTHLY STRUCTURE FROM YEAR 2:<br>
+PRIOR ASSESSMENT (6 months ago): [what you predicted]<br>
+ACCURACY: [what was right, what was wrong]<br>
+MODEL UPDATE: [what you now believe differently and why]<br><br>
+This is the compounding return. Each month's analysis becomes input for future analysis. Over time you develop a personal geopolitical framework that is genuinely yours — not borrowed from commentators.
+    </div>
+  </div>
+
+  <div class="rep-block">
+    <div class="rep-title">SOURCE ROTATION — ALL NEWS</div>
+    <div class="rep-field">
+      <div class="f-label">Singapore + Southeast Asia</div>
+      <div class="f-desc">CNA, Straits Times, The Diplomat, Nikkei Asia, ISEAS commentary.</div>
+    </div>
+    <div class="rep-field">
+      <div class="f-label">Great Power Competition</div>
+      <div class="f-desc">Reuters, Financial Times, Foreign Affairs, War on the Rocks, Lawfare.</div>
+    </div>
+    <div class="rep-field">
+      <div class="f-label">Middle East + Africa</div>
+      <div class="f-desc">Al Jazeera, Middle East Eye, Africa Report, Quartz Africa.</div>
+    </div>
+    <div class="rep-field">
+      <div class="f-label">Economics + Finance</div>
+      <div class="f-desc">Bloomberg, The Economist, Project Syndicate, IMF and World Bank publications.</div>
+    </div>
+    <div class="rep-field">
+      <div class="f-label">Technology + Security</div>
+      <div class="f-desc">MIT Technology Review, Wired, Bellingcat, Recorded Future blog.</div>
+    </div>
+    <div class="rep-field">
+      <div class="f-label">Counter-narrative sources</div>
+      <div class="f-desc">Read at least one source that challenges your current thesis every week. If you think the US is declining, read something that argues it isn't. If you think China is dominant, read something that argues its structural weaknesses. The knife sharpens against resistance, not agreement.</div>
+    </div>
+  </div>
+
+  <div class="rule gold"><strong>The progression in plain terms:</strong> Month 1–3, observe and note. Month 4–6, connect and synthesise. Month 7–12, argue and predict. Year 2+, review and update. Each tier is harder than the last. That is the point.</div>
+</div>
+
+<!-- ===== REPORTING ===== -->
+<div class="page" id="page-tut-rep">
+  <div class="slabel">// WHAT TO LOG — KEEP IT SIMPLE AND HONEST</div>
+
+  <div class="rule">Progress is invisible week to week. Over months it's undeniable. The log is your evidence that the work is happening even when the mirror disagrees.</div>
+
+  <div class="rep-block">
+    <div class="rep-title">EVERY SESSION — LOG THIS</div>
+    <div class="rep-field">
+      <div class="f-label">Date + Session Type</div>
+      <div class="f-desc">What day, what kind of session.</div>
+      <div class="f-eg">e.g. "Sat 10 May — Cycle + Swim + Strength"</div>
+    </div>
+    <div class="rep-field">
+      <div class="f-label">Lifts — Weight × Reps × Sets</div>
+      <div class="f-desc">Every working set. Write the actual numbers — don't estimate.</div>
+      <div class="f-eg">e.g. "Deadlift: 80kg × 5 × 3. Press: 40kg × 6 × 3"</div>
+    </div>
+    <div class="rep-field">
+      <div class="f-label">Cardio — Distance + Time</div>
+      <div class="f-desc">Run distance and pace. Swim distance. Cycle distance.</div>
+      <div class="f-eg">e.g. "3km swim 68 min. Cycle 24km total."</div>
+    </div>
+    <div class="rep-field">
+      <div class="f-label">How It Felt — 1 Sentence</div>
+      <div class="f-desc">One honest sentence. Not a novel.</div>
+      <div class="f-eg">e.g. "Deadlift felt strong, swim was rough against the current"</div>
+    </div>
+    <div class="rep-field">
+      <div class="f-label">Pain or Joint Flags</div>
+      <div class="f-desc">Any sharp pain or unusual soreness. Note it — catch problems early.</div>
+      <div class="f-eg">e.g. "Left knee slightly sore after run — monitor next session"</div>
+    </div>
+  </div>
+
+  <div class="rep-block">
+    <div class="rep-title">EVERY SUNDAY NIGHT — WEEKLY REVIEW</div>
+    <div class="rep-field">
+      <div class="f-label">Sessions Completed vs Planned</div>
+      <div class="f-desc">Honest count — no rounding up.</div>
+      <div class="f-eg">e.g. "Planned 5, completed 4 — missed Thursday run"</div>
+    </div>
+    <div class="rep-field">
+      <div class="f-label">Strength Progress</div>
+      <div class="f-desc">Did any lifts go up, stay the same, or drop?</div>
+      <div class="f-eg">e.g. "Deadlift up 5kg. Press same as last week."</div>
+    </div>
+    <div class="rep-field">
+      <div class="f-label">Endurance Progress</div>
+      <div class="f-desc">Run pace, swim comfort, how the cycle felt. Any improvement in how easy things feel.</div>
+      <div class="f-eg">e.g. "3km swim felt easier — less tired at the end than last week"</div>
+    </div>
+    <div class="rep-field">
+      <div class="f-label">Body Observations</div>
+      <div class="f-desc">Energy levels, sleep quality, recovery speed, how you move. Not just the scale.</div>
+      <div class="f-eg">e.g. "More energy mid-week. Back pain on waking slightly better."</div>
+    </div>
+    <div class="rep-field">
+      <div class="f-label">One Thing to Fix Next Week</div>
+      <div class="f-desc">One specific thing. Not five.</div>
+      <div class="f-eg">e.g. "Don't skip the joint work after Saturday lifting"</div>
+    </div>
+  </div>
+
+  <div class="rep-block">
+    <div class="rep-title">FIRST SUNDAY OF EVERY MONTH — BENCHMARK</div>
+    <div class="rep-field">
+      <div class="f-label">Strength Numbers</div>
+      <div class="f-desc">Compare this month's lifts to last month. Trend should be upward.</div>
+    </div>
+    <div class="rep-field">
+      <div class="f-label">Endurance Benchmark</div>
+      <div class="f-desc">Time a 2.4km run. Note swim distance and how it felt.</div>
+    </div>
+    <div class="rep-field">
+      <div class="f-label">How Does the Body Feel to Move In</div>
+      <div class="f-desc">More or less capable than last month? More fluid? Trust this over the scale.</div>
+    </div>
+    <div class="rep-field">
+      <div class="f-label">What's Working — Keep Doing It</div>
+      <div class="f-desc">What training is clearly paying off.</div>
+    </div>
+    <div class="rep-field">
+      <div class="f-label">What's Not Working — Change the Approach</div>
+      <div class="f-desc">What hasn't moved. Don't just push harder at the same thing — adjust.</div>
+    </div>
+  </div>
+
+  <div class="rule blue"><strong>The system in three lines:</strong> Log every session. Review every Sunday. Benchmark every month. The data tells you what to do next — you never have to guess.</div>
+</div>
+
+</div>
+
+<script>
+function show(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  event.target.classList.add('active');
+}
+</script>
+</body>
+</html>
